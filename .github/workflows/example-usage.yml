@@ -12,7 +12,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: credmarg-simran/codehawk@v1
+      - uses: s1mran/codehawk@v1
         with:
           github-token: ${{ secrets.GITHUB_TOKEN }}
           ai-provider: openai
