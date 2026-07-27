@@ -1,0 +1,21 @@
+# Copy this into any repo at .github/workflows/codehawk.yml to enable reviews.
+name: codehawk
+on:
+  pull_request:
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: credmarg-simran/codehawk@v1
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          ai-provider: openai
+          ai-api-key: ${{ secrets.OPENAI_API_KEY }}
+          ai-model: gpt-4o-mini
+          fail-on: high

@@ -1,0 +1,62 @@
+name: "codehawk"
+description: "AI code review + security scan on every pull request. Posts inline review comments and gates CI."
+author: "Simran Sidhu"
+branding:
+  icon: "eye"
+  color: "purple"
+
+inputs:
+  github-token:
+    description: "Token used to read the PR and post review comments."
+    required: true
+    default: ${{ github.token }}
+  ai-provider:
+    description: "AI provider: openai | claude"
+    required: false
+    default: "openai"
+  ai-api-key:
+    description: "API key for the AI provider (leave empty to run static scan only)."
+    required: false
+    default: ""
+  ai-model:
+    description: "Model id (e.g. gpt-4o-mini, claude-opus-4-8). Provider default used if empty."
+    required: false
+    default: ""
+  ai-base-url:
+    description: "Optional base URL for an OpenAI-compatible endpoint."
+    required: false
+    default: ""
+  fail-on:
+    description: "Fail the job if any finding is at or above this severity: critical | high | medium | low"
+    required: false
+    default: "high"
+  static-scan:
+    description: "Run the built-in static security scanner (true/false)."
+    required: false
+    default: "true"
+
+outputs:
+  findings:
+    description: "Total number of findings."
+  critical:
+    description: "Number of critical findings."
+  high:
+    description: "Number of high findings."
+
+runs:
+  using: "composite"
+  steps:
+    - name: Install codehawk deps
+      shell: bash
+      run: npm ci --omit=dev --prefix "${{ github.action_path }}" || npm install --omit=dev --prefix "${{ github.action_path }}"
+    - name: Run codehawk
+      shell: bash
+      run: node "${{ github.action_path }}/src/action.js"
+      env:
+        GITHUB_TOKEN: ${{ inputs.github-token }}
+        AI_PROVIDER: ${{ inputs.ai-provider }}
+        AI_API_KEY: ${{ inputs.ai-api-key }}
+        AI_MODEL: ${{ inputs.ai-model }}
+        AI_BASE_URL: ${{ inputs.ai-base-url }}
+        FAIL_ON: ${{ inputs.fail-on }}
+        STATIC_SCAN: ${{ inputs.static-scan }}
